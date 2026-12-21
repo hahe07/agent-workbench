@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#06111f">
+  <meta name="description" content="Agent Workbench 智能体工作台：任务规划、工具调用、执行轨迹与结果展示，支持本地演示和 OpenAI 兼容 API。">
+  <title>Agent Workbench · 智能体工作台</title>
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <div class="background-grid" aria-hidden="true"></div>
+  <div class="background-glow background-glow--one" aria-hidden="true"></div>
+  <div class="background-glow background-glow--two" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Agent Workbench 首页">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 2 9.8 8.2 4 10.4l5.8 2.2L12 19l2.2-6.4L20 10.4l-5.8-2.2L12 2z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>
+      </span>
+      <span class="brand__text">AGENT WORKBENCH<small>智能体工作台</small></span>
+    </a>
+
+    <div class="topbar__actions">
+      <button class="mode-pill" id="modePill" type="button" title="打开运行设置">LOCAL DEMO</button>
+      <a class="topbar__link" href="https://hahe07.github.io/resume/" target="_blank" rel="noopener">← 返回简历</a>
+      <button class="icon-button" id="settingsBtn" type="button" aria-label="打开设置" title="运行设置">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.2a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.2a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.2a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.2a1.7 1.7 0 0 0-1.4 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="panel sidebar">
+      <div class="panel__heading">
+        <p class="eyebrow">WORKSPACE</p>
+        <h2>工作区</h2>
+      </div>
+
+      <section class="sidebar__section">
+        <div class="section-title"><h3>示例任务</h3><span>点击直接运行</span></div>
+        <div class="example-list" id="exampleList"></div>
+      </section>
+
+      <section class="sidebar__section">
+        <div class="section-title"><h3>可用工具</h3><span>LOCAL TOOLS</span></div>
+        <ul class="tool-list" id="toolList"></ul>
+      </section>
+
+      <section class="sidebar__section sidebar__section--grow">
+        <div class="section-title"><h3>运行记录</h3><button class="text-button" id="clearHistoryBtn" type="button">清空</button></div>
+        <div class="history-list" id="historyList"></div>
+      </section>
+    </aside>
+
+    <section class="chat-panel">
+      <div class="chat-panel__head">
+        <div>
+          <p class="eyebrow">AGENT LOOP</p>
+          <h1>任务规划 · 工具调用 · 观察反馈</h1>
+        </div>
+        <span class="run-status" id="runStatus">就绪</span>
+      </div>
+
+      <div class="chat" id="chat" aria-live="polite"></div>
+
+      <div class="composer">
+        <div class="composer__box">
+          <textarea id="messageInput" rows="1" placeholder="输入任务，例如：帮我规划一周的 Java 学习计划" aria-label="输入任务"></textarea>
+          <button class="send-button" id="sendBtn" type="button" aria-label="发送">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+        <div class="composer__hint">
+          <span>Enter 发送 · Shift + Enter 换行</span>
+          <span id="modeHint">当前：本地演示模式</span>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel trace-panel">
+      <div class="panel__heading">
+        <p class="eyebrow">TRACE</p>
+        <h2>执行轨迹</h2>
+      </div>
+      <div class="trace" id="trace"></div>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <span>Agent Workbench · 个人项目</span>
+    <span class="footer__right">
+      <a href="https://github.com/hahe07/agent-workbench" target="_blank" rel="noopener">GitHub</a>
+      <span>·</span>
+      <span>本地演示 / OpenAI 兼容 API</span>
+    </span>
+  </footer>
+
+  <div class="modal" id="settingsModal" hidden>
+    <div class="modal__backdrop" data-close-settings></div>
+    <div class="modal__dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <button class="modal__close" type="button" aria-label="关闭设置" data-close-settings>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <p class="eyebrow">CONFIGURATION</p>
+      <h2 id="settingsTitle">运行设置</h2>
+      <p class="modal__desc">默认使用本地规则 Agent，不联网也能运行。填写兼容 OpenAI 的 API 后，可切换为真实大模型。</p>
+
+      <form id="settingsForm">
+        <fieldset class="mode-field">
+          <legend>运行模式</legend>
+          <label><input type="radio" name="mode" value="local" checked> 本地演示</label>
+          <label><input type="radio" name="mode" value="api"> API 模式</label>
+        </fieldset>
+
+        <label class="field">API Base URL
+          <input id="baseUrlInput" type="url" placeholder="https://api.openai.com/v1" autocomplete="off">
+        </label>
+        <label class="field">模型名称
+          <input id="modelInput" type="text" placeholder="gpt-4o-mini" autocomplete="off">
+        </label>
+        <label class="field">API Key
+          <input id="apiKeyInput" type="password" placeholder="sk-..." autocomplete="off">
+        </label>
+
+        <p class="security-note">API Key 仅保存在当前浏览器会话（sessionStorage），刷新或关闭标签页后需要重新填写。这是纯前端项目，公开部署时建议通过后端代理调用模型，不要在公共设备上保存长期 Key。</p>
+
+        <div class="modal__actions">
+          <button type="button" class="button button--ghost" id="clearKeyBtn">清除 Key</button>
+          <button type="submit" class="button button--primary">保存设置</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/tools.js"></script>
+  <script src="assets/js/agent.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
